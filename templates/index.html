@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КПП Сантория</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --primary-color: #4a89dc;
+            --danger-color:#b73c2f;
+            --success-color: #1ab394;
+            --border-color: #777;
+            --input-bg: #333;
+            --hover-color: #3a3a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panels {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 992px) {
+            .panels {
+                flex-direction: row;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 0px 20px 0px 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            flex: 1;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 35px;
+            top: -3px;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 34px;
+            transition: color 0.2s;
+        }
+
+        .clear-search-btn:hover {
+            color: #777;
+        }
+
+        .clear-search-btn:focus {
+            outline: none;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            color: #777;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            font-size: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transition: border 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        #search-input {
+            padding-right: 30px; /* Space for the clear button */
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #333;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .badge-temporary {
+            background-color: #f39c12;
+            color: #fff;
+        }
+
+        .badge-long-term {
+            background-color: var(--success-color);
+            color: #fff;
+        }
+
+        .add-form {
+            padding: 15px 5px 15px 5px;
+            border-radius: 8px;
+            background-color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 0px;
+        }
+
+.form-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.short-field {
+    flex: 1;
+    min-width: 70px;
+}
+
+.wide-field {
+    flex: 3;
+    min-width: 150px;
+}
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 90%;
+            padding: 10px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 20px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea.form-control {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3b7dd8;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c44133;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 10px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .status-bar {
+            background-color: #333;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .last-updated {
+            color: #aaa;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .panel {
+                padding: 10px;
+            }
+
+            th, td {
+                padding: 11px 15px;
+                font-size: 16px;
+            }
+
+            .btn {
+                padding: 11px 15px;
+            }
+        }
+
+        /* For very small screens */
+        @media (max-width: 480px) {
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+        }
+
+        /* Ensure inputs are mobile-friendly */
+        input {
+            font-size: 20px; /* Prevent mobile zooming */
+        }
+
+        /* For iOS specifically */
+        @supports (-webkit-touch-callout: none) {
+            input[inputmode="numeric"] {
+                font-size: 20px;
+                padding: 12px 15px;
+            }
+        }
+
+        .gate-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .gate-btn {
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .gate-btn.gate-open {
+            background-color: #90EE90;  /* Light green */
+            color: #006400;  /* Dark green text */
+        }
+
+        .gate-btn.gate-closed {
+            background-color: #A0A0A0;  /* Light red */
+            color: #000000;  /* Dark red text */
+        }
+
+        /* Adjust main container to prevent content from being hidden behind gates */
+        .container {
+            padding-bottom: 80px;  /* Make space for gate controls */
+        }
+
+        .logs-link {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #4a89dc;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: background-color 0.2s;
+        }
+
+        .logs-link:hover {
+            background-color: #3b7dd8;
+        }
+
+        .logs-link i {
+            margin-right: 8px;
+        }
+
+        .plate-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .popup-content {
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: fadeIn 0.3s;
+            left: 50%;
+            top: 15%;
+            margin-left: -261px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-popup {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .close-popup:hover {
+            color: white;
+        }
+
+        .plate-info {
+            margin: 20px 0;
+            font-size: 24px;
+        }
+
+        .plate-info div {
+            margin-bottom: 10px;
+        }
+
+        .popup-gate-btn {
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .popup-content .table-container {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+
+        #popup-plates-table {
+            font-size: 14px;
+            width: 100%;
+        }
+
+        #popup-plates-table th,
+        #popup-plates-table td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        #popup-plates-table input[type="radio"] {
+            transform: scale(1.2);
+        }
+
+        /* Plate selection buttons */
+        #plate-buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .plate-button {
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .plate-button:hover {
+            background-color: var(--hover-color);
+            border-color: var(--primary-color);
+        }
+
+        .plate-button.selected {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .plate-button .plate-number {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .plate-button .house-number {
+            color: #FFFFFF;
+            margin-bottom: 3px;
+        }
+
+        .plate-button .description {
+            font-style: italic;
+            color: #FFFFFF;
+            font-size: 20px;
+        }
+
+        /* For mobile specifically */
+        @media (max-width: 768px) {
+            .plate-button {
+                padding: 20px 20px 10px 70px;
+                font-size: 18px;
+            }
+
+            .plate-button .plate-number {
+                font-size: 20px;
+            }
+
+            .plate-button .description {
+                font-size: 20px;
+            }
+        }
+
+        .house-number-display {
+            transition: all 0.1s ease;
+        }
+
+        .house-number-display.updating {
+            background-color: #a0ffa0 !important;
+            color: #333 !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+    <div id="plate-popup" class="plate-popup">
+        <div class="popup-content">
+            <button class="close-popup">&times;</button>
+            <h2>Распознан номер <span id="popup-plate-recognized"></span></h2>
+            <div class="plate-info">
+                <div><strong>Выберите подходящий пропуск:</strong></div>
+                <div id="plate-buttons-container">
+                    <!-- Plate buttons will be added here dynamically -->
+                </div>
+            </div>
+            <button id="popup-gate-btn" class="popup-gate-btn gate-btn" onclick="openGateWithSelectedPlate()">
+                Открыть ворота и обновить номер
+            </button>
+        </div>
+    </div>
+    <div class="container">
+        <div class="panels">
+            <div class="panel">
+                <h3><i class="fas fa-search"></i> Поиск по номеру автомобиля</h3>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input"
+                               placeholder="Поиск по гос. номеру авто..."
+                               inputmode="numeric"
+                               pattern="[0-9]*">
+                        <button id="clear-search" class="clear-search-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                <div class="table-responsive">
+                    <table id="search-results">
+                        <thead>
+                            <tr>
+                                <th>Тип</th>
+                                <th>Дом</th>
+                                <th>Номер</th>
+                                <th>Описание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="empty-row">
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-search"></i>
+                                    <div>Введите не менее 3 цифр для поиска</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="add-form">
+                    <h3><i class="fas fa-clock"></i> Временный пропуск</h3>
+                    <div class="form-row">
+                    <div class="form-group short-field">
+                        <label for="house-number">№ дома</label>
+                        <input type="text" id="house-number" class="form-control house-number-display"
+                               placeholder="67"
+                               maxlength="20"
+                               inputmode="numeric"
+                               pattern="[0-9]*">
+                    </div>
+                    <div class="form-group short-field">
+                        <label for="plate-number">№ авто</label>
+                        <input type="text" id="plate-number" class="form-control"
+                               placeholder="154"
+                               maxlength="4"
+                               inputmode="numeric"
+                               pattern="\d{4}">
+                    </div>
+                    <div class="form-group wide-field">
+                        <label for="description">Описание</label>
+                        <input type="text" id="description" class="form-control"
+                               placeholder="Такси, доставка..."
+                               maxlength="200">
+                    </div>
+                    <button id="add-plate" class="btn btn-primary">
+                        <i class="fas fa-add"></i> Добавить
+                    </button>
+                </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="temporary-plates">
+                        <thead>
+                            <tr>
+                                <th>Дом</th>
+                                <th>Номер</th>
+                                <th>Описание</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="empty-row">
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <div>Временных пропусков еще не добавлено</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="gate-controls">
+        <button class="gate-btn" data-gate="2" onclick="toggleGate(2)">
+            Выезд
+        </button>
+        <button class="gate-btn" data-gate="1" onclick="toggleGate(1)">
+            Въезд
+        </button>
+        <button class="gate-btn" data-gate="3" onclick="toggleGate(3)">
+            Калитка
+        </button>
+    </div>
+
+
+    <script>
+
+    let popupActive = false;
+
+            // Function to load temporary plates
+            function loadTemporaryPlates() {
+                $.get('/get_temporary_plates', function(data) {
+                    const platesBody = $('#temporary-plates tbody');
+                    // Clear existing rows completely
+                    platesBody.empty();
+
+                    if (data.plates.length === 0) {
+                        platesBody.append(`
+                            <tr class="empty-row">
+                                <td colspan="4" class="empty-state">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <div>Временных пропусков еще не добавили</div>
+                                </td>
+                            </tr>
+                        `);
+                        return;
+                    }
+
+                    data.plates.forEach(plate => {
+                        platesBody.append(`
+                            <tr data-id="${plate.id}">
+                                <td>${plate.house_number}</td>
+                                <td><b>${plate.plate_number}</b></td>
+                                <td>${plate.description || '-'}</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="deletePlate(${plate.id})">
+                                        <i class="fas fa-trash-alt"></i> Удалить
+                                    </button>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                }).fail(function(jqXHR, textStatus, error) {
+                    console.error("Error loading temporary plates: "  + error);
+                    // alert('Ошибка. Нужно обновить страницу.');
+                });
+            }
+
+        let gateOpenTimers = {
+            1: null, // Въезд
+            2: null, // Выезд
+            3: null  // Калитка
+        };
+
+        let gateOpenStartTime = {
+            1: null,
+            2: null,
+            3: null
+        };
+
+        let flashInterval = null;
+        let isFlashing = false;
+
+        // Функция для начала мигания экрана
+        function startFlashing() {
+            if (isFlashing) return;
+
+            isFlashing = true;
+            let flashCount = 0;
+            const maxFlashes = 3;
+
+            // Создаем overlay элемент для мигания
+            const flashOverlay = document.createElement('div');
+            flashOverlay.id = 'flash-overlay';
+            flashOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: white;
+                z-index: 10000;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.1s;
+            `;
+            document.body.appendChild(flashOverlay);
+
+            flashInterval = setInterval(() => {
+                // Переключаем видимость overlay
+                if (flashCount % 2 === 0) {
+                    flashOverlay.style.opacity = '1'; // Белый экран
+                } else {
+                    flashOverlay.style.opacity = '0'; // Прозрачный
+                }
+
+                flashCount++;
+
+                if (flashCount >= maxFlashes * 2) {
+                    clearInterval(flashInterval);
+                    // Удаляем overlay после завершения мигания
+                    setTimeout(() => {
+                        if (flashOverlay.parentNode) {
+                            flashOverlay.parentNode.removeChild(flashOverlay);
+                        }
+                        isFlashing = false;
+                    }, 100);
+                }
+            }, 200); // Быстрое мигание каждые 200мс
+        }
+
+        // Функция проверки времени открытия ворот
+        function checkGateOpenDuration() {
+            const now = Date.now();
+            const tenMinutes = 10 * 60 * 1000; // 10 минут в миллисекундах
+
+            for (const gateId in gateOpenStartTime) {
+                if (gateOpenStartTime[gateId]) {
+                    const openDuration = now - gateOpenStartTime[gateId];
+
+                    if (openDuration > tenMinutes) {
+                        // Запускаем мигание каждую минуту
+                        if (!gateOpenTimers[gateId]) {
+                            gateOpenTimers[gateId] = setInterval(startFlashing, 60000); // Каждую минуту
+                            startFlashing(); // Немедленно запустить первый раз
+                        }
+                    }
+                }
+            }
+        }
+
+        $(document).ready(function() {
+            // Load temporary plates on page load
+            loadTemporaryPlates();
+
+            loadGateStates();
+
+            $('.gate-btn[data-gate="3"]').on('mousedown touchstart', function() {
+                $(this).removeClass('gate-closed').addClass('gate-open');
+            });
+
+            $('.gate-btn[data-gate="3"]').on('mouseup mouseleave touchend touchcancel', function() {
+                $(this).removeClass('gate-open').addClass('gate-closed');
+            });
+
+            // Refresh gate states every 1 second
+            //setInterval(loadGateStates, 10000);
+            setInterval(loadTemporaryPlates, 600000);
+            setInterval(checkGateOpenDuration, 60000);
+
+            const $searchInput = $('#search-input');
+            const $clearButton = $('#clear-search');
+
+            // Show/hide clear button based on input
+            function toggleClearButton() {
+                $clearButton.toggle($searchInput.val().length > 0);
+            }
+
+            // Clear search field
+            $clearButton.click(function() {
+                $searchInput.val('').trigger('input');
+                toggleClearButton();
+                $searchInput.focus();
+            });
+
+            // Initial state
+            toggleClearButton();
+
+            var html = document.documentElement;
+            fullScreen(html);
+
+            $('#house-number').on('input change', function() {
+                resetHouseNumberTimeout();
+            });
+
+            // Search functionality
+            // In the search functionality section, replace the current code with this:
+            $('#search-input').on('input', function() {
+                toggleClearButton();
+                const searchTerm = $(this).val().trim();
+                const resultsBody = $('#search-results tbody');
+
+                // Clear existing results
+                resultsBody.empty();
+
+                // Only search if at least 3 characters entered
+                if (searchTerm.length >= 3) {
+                    $.get('/search', {term: searchTerm}, function(data) {
+                        if (data.temporary.length === 0 && data.long_term.length === 0) {
+                            resultsBody.append(`
+                                <tr class="empty-row">
+                                    <td colspan="4" class="empty-state">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        <div>Номера похожие на "${searchTerm}" не найдены</div>
+                                    </td>
+                                </tr>
+                            `);
+                        } else {
+                            // Add matching plates
+                            [...data.temporary, ...data.long_term].forEach(plate => {
+                                const badgeType = plate.type === 'temporary' ? 'badge-temporary' : 'badge-long-term';
+                                const badgeText = plate.type === 'temporary' ? 'ВРЕМ' : 'Е-ПОС';
+
+                                resultsBody.append(`
+                                    <tr>
+                                        <td><span class="badge ${badgeType}">${badgeText}</span></td>
+                                        <td>${plate.house_number}</td>
+                                        <td><b>${plate.plate_number}</b></td>
+                                        <td>${plate.type === 'temporary' ? (plate.description || '-') : '-'}</td>
+                                    </tr>
+                                `);
+                            });
+                        }
+                    });
+                } else if (searchTerm.length < 3) {
+                    // Show initial empty state when search is cleared
+                    resultsBody.append(`
+                        <tr class="empty-row">
+                            <td colspan="4" class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <div>Для поиска нужно ввести 3 цифры</div>
+                            </td>
+                        </tr>
+                    `);
+                }
+            });
+
+            // Add input validation for plate number (3 digits only)
+            $('#plate-number').on('input', function() {
+                let value = $(this).val();
+                // Remove any non-digit characters
+                value = value.replace(/\D/g, '');
+                // Limit to 3 characters
+                value = value.substring(0, 4);
+                $(this).val(value);
+            });
+
+            // Updated add plate function
+            $('#add-plate').click(function() {
+                const houseNumber = $('#house-number').val().trim();
+                const plateNumber = $('#plate-number').val().trim();
+                const description = $('#description').val().trim();
+
+                // Validate inputs
+                if (!houseNumber) {
+                    alert('Номер дома обязателен!');
+                    return;
+                }
+
+                if (!plateNumber || plateNumber.length < 3 || !/^\d+$/.test(plateNumber)) {
+                    alert('Нужно ввести 3 цифры гос. номера!');
+                    return;
+                }
+
+                const $addButton = $(this);
+                $addButton.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Добавляю...');
+
+                $.post('/add_temporary', {
+                    house_number: houseNumber,
+                    plate_number: plateNumber,
+                    description: description
+                }, function(response) {
+                    if (response.success) {
+                        // Clear only plate number and description fields
+                        $('#plate-number').val('');
+                        $('#description').val('');
+
+                        // Set focus to plate number field
+                        $('#plate-number').focus();
+
+                        resetHouseNumberTimeout();
+                        // Reload the entire table fresh
+                        loadTemporaryPlates();
+                    } else {
+                        alert(response.error || 'Error adding plate');
+                    }
+                }).fail(function() {
+                    alert('Не получилось добавить пропуск, попробуйте еще раз');
+                }).always(function() {
+                    $addButton.prop('disabled', false).html('<i class="fas fa-add"></i> Добавить');
+                });
+            });
+
+        });
+
+        // Delete plate function (needs to be global for inline onclick)
+        function deletePlate(plateId) {
+            if (confirm('Уверены что хотите удалить этот номер?')) {
+                const $deleteButton = $(`tr[data-id="${plateId}"]`).find('button');
+                $deleteButton.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+
+                $.ajax({
+                    url: `/delete_temporary/${plateId}`,
+                    method: 'DELETE',
+                    success: function(response) {
+                        if (response.success) {
+                            // Remove the deleted row immediately
+                            $(`tr[data-id="${plateId}"]`).fadeOut(300, function() {
+                                $(this).remove();
+
+                                // Check if table is now empty and show empty state if needed
+                                if ($('#temporary-plates tbody tr').length === 0) {
+                                    $('#temporary-plates tbody').append(`
+                                        <tr class="empty-row">
+                                            <td colspan="4" class="empty-state">
+                                                <i class="fas fa-plus-circle"></i>
+                                                <div>Временных пропусков пока что нет.</div>
+                                            </td>
+                                        </tr>
+                                    `);
+                                }
+                            });
+                        } else {
+                            alert('Error deleting plate');
+                            $deleteButton.prop('disabled', false).html('<i class="fas fa-trash-alt"></i> Delete');
+                        }
+                    },
+                    error: function() {
+                        alert('Error deleting plate');
+                        $deleteButton.prop('disabled', false).html('<i class="fas fa-trash-alt"></i> Delete');
+                    }
+                });
+            }
+        }
+
+        // Load initial gate states
+        function loadGateStates() {
+            $.get('/api/gates', function(data) {
+                for (const [gateId, gateData] of Object.entries(data)) {
+                    const btn = $(`.gate-btn[data-gate="${gateId}"]`);
+                    const isOpen = gateData.state;
+
+                    btn.removeClass('gate-open gate-closed');
+                    btn.addClass(isOpen ? 'gate-open' : 'gate-closed');
+
+                    // Обновляем таймеры открытия
+                    if (isOpen) {
+                        if (!gateOpenStartTime[gateId]) {
+                            gateOpenStartTime[gateId] = Date.now();
+                        }
+                    } else {
+                        gateOpenStartTime[gateId] = null;
+                        // Очищаем интервал мигания если ворота закрыты
+                        if (gateOpenTimers[gateId]) {
+                            clearInterval(gateOpenTimers[gateId]);
+                            gateOpenTimers[gateId] = null;
+                        }
+                    }
+                }
+
+                // Проверяем длительность открытия
+                checkGateOpenDuration();
+
+            }).fail(function() {
+                console.error("Error loading gate states");
+            });
+        }
+
+        // Toggle gate state
+        function toggleGate(gateId, sendAlertMessage = true) {
+            const btn = $(`.gate-btn[data-gate="${gateId}"]`);
+            const currentState = btn.hasClass('gate-open');
+            const newState = !currentState;
+
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: `/api/gates/${gateId}`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({state: newState, send_alert_message: sendAlertMessage}),
+                success: function(response) {
+                    if (!response.success) {
+                        alert(response.error || 'Error changing gate state');
+                    }
+                },
+                error: function() {
+                    alert('Ошибка сети - попробуйте еще раз.');
+                },
+                complete: function() {
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        let popupTimeout;
+        let houseNumberTimeout = null;
+
+        let currentPopupData = null;
+        let selectedPlateId = null;
+
+        // Функция для установки/перезапуска таймера очистки номера дома
+        function resetHouseNumberTimeout() {
+            // Очищаем предыдущий таймер, если он существует
+            if (houseNumberTimeout) {
+                clearTimeout(houseNumberTimeout);
+                houseNumberTimeout = null;
+            }
+            // Clear house number after 5 minutes
+            houseNumberTimeout = setTimeout(function() {
+                // Clear house number field
+                $('#house-number').val('');
+                $('#plate-number').val('');
+                $('#description').val('');
+
+                // Remove focus from all input fields
+                $('input').blur();
+            }, 5 * 60 * 1000); // 5 minutes in milliseconds
+
+        }
+
+        function showPlatePopup(plateData) {
+
+            if (popupActive) {
+                return;
+            }
+
+            clearTimeout(popupTimeout);
+
+            currentPopupData = plateData;
+
+            popupActive = true;
+
+            $('#popup-plate-recognized').text(plateData.plate_number_recognized);
+
+            // Clear previous selection
+            selectedPlateId = null;
+            $('#plate-buttons-container').empty();
+
+            // Create buttons for each matching plate
+            plateData.matching_plates.forEach(plate => {
+                const buttonHtml = `
+                    <button class="plate-button" data-plate-id="${plate.id}" onclick="selectPlate(${plate.id})">
+                        <div class="plate-number">Номер авто: ${plate.plate_number}</div>
+                        <div class="house-number">Дом: ${plate.house_number}</div>
+                        <div class="description">${plate.description || 'Без описания'}</div>
+                    </button>
+                `;
+                $('#plate-buttons-container').append(buttonHtml);
+            });
+
+            // Disable gate button until selection is made
+            $('#popup-gate-btn').prop('disabled', true);
+
+            // Show appropriate gate button text
+            const gateText = plateData.gate_id == 1 ? 'въезд' : 'выезд';
+            $('#popup-gate-btn').text(`Открыть ${gateText}`);
+
+            $('#plate-popup').fadeIn();
+            popupTimeout = setTimeout(() => {
+                $('#plate-popup').fadeOut();
+                popupActive = false;
+            }, 60000);
+        }
+
+        $('.close-popup').click(function() {
+            clearTimeout(popupTimeout);
+            $('#plate-popup').fadeOut();
+            popupActive = false;
+        });
+
+        function selectPlate(plateId) {
+            // Remove selection from all buttons
+            $('.plate-button').removeClass('selected');
+
+            // Add selection to clicked button
+            $(`.plate-button[data-plate-id="${plateId}"]`).addClass('selected');
+
+            selectedPlateId = plateId;
+            $('#popup-gate-btn').prop('disabled', false);
+        }
+
+        function openGateWithSelectedPlate() {
+            if (!selectedPlateId || !currentPopupData) {
+                alert('Пожалуйста, выберите пропуск');
+                return;
+            }
+
+            const gateId = currentPopupData.gate_id;
+            const fullPlateNumber = currentPopupData.plate_number_recognized;
+
+            // Disable button during operation
+            $('#popup-gate-btn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Обработка...');
+
+            // First update the temporary plate in database
+            $.ajax({
+                url: '/api/update_temporary_plate',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    temp_plate_id: selectedPlateId,
+                    full_plate_number: fullPlateNumber
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        // Now open the gate
+                        toggleGate(gateId, false);
+                        $('#plate-popup').fadeOut();
+                        popupActive = false;
+                    } else {
+                        alert('Ошибка обновления номера: ' + (response.error || 'Unknown error'));
+                        $('#popup-gate-btn').prop('disabled', false).html('Открыть ворота и обновить номер');
+                    }
+                },
+                error: function() {
+                    alert('Ошибка сети при обновлении номера');
+                    $('#popup-gate-btn').prop('disabled', false).html('Открыть ворота и обновить номер');
+                }
+            });
+        }
+
+
+
+
+
+        function fullScreen(element) {
+          if(element.requestFullscreen) {
+            element.requestFullscreen();
+          } else if(element.webkitrequestFullscreen) {
+            element.webkitRequestFullscreen();
+          } else if(element.mozRequestFullscreen) {
+            element.mozRequestFullScreen();
+          }
+        }
+
+        function updateHouseNumberDisplay(houseNumber) {
+            const $houseNumber = $('#house-number');
+            const $plateNumber = $('#plate-number');
+            const $panel = $('#add-panel');
+
+            // Add updating animation
+            $houseNumber.addClass('updating');
+            // Update the value
+            $houseNumber.val(houseNumber);
+            $plateNumber.focus();
+            $('#plate-number').val('');
+            $('#description').val('');
+            $panel.scrollTop = 200;
+
+
+            // Remove updating animation after a delay
+            setTimeout(() => {
+                $houseNumber.removeClass('updating');
+            }, 1000);
+
+            resetHouseNumberTimeout();
+
+        }
+
+        const socket = io();
+
+        socket.on('gate_state_update', (data) => {
+            for (const [gateId, gateData] of Object.entries(data)) {
+                const btn = $(`.gate-btn[data-gate="${gateId}"]`);
+                const isOpen = gateData.state;
+
+                btn.removeClass('gate-open gate-closed');
+                btn.addClass(isOpen ? 'gate-open' : 'gate-closed');
+
+                // Обновляем таймеры открытия
+                if (isOpen) {
+                    if (!gateOpenStartTime[gateId]) {
+                        gateOpenStartTime[gateId] = Date.now();
+                    }
+                } else {
+                    gateOpenStartTime[gateId] = null;
+                    // Очищаем интервал мигания если ворота закрыты
+                    if (gateOpenTimers[gateId]) {
+                        clearInterval(gateOpenTimers[gateId]);
+                        gateOpenTimers[gateId] = null;
+                    }
+                }
+            }
+
+            // Проверяем длительность открытия
+            checkGateOpenDuration();
+        });
+
+        socket.on('update_house_number', (data) => {
+                updateHouseNumberDisplay(data);
+        });
+
+        socket.on('reload_temporary_plates', (data) => {
+                loadTemporaryPlates();
+        });
+
+        // Update the socket event handler
+        socket.on('show_plate_popup', (data) => {
+            const json_data = JSON.parse(data);
+            showPlatePopup(json_data);
+        });
+
+</script>
+</body>
+</html>
