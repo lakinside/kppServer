@@ -1136,12 +1136,6 @@ def check_plate_and_open_gate(gate_id, camera_id, plate_num):
                     logging.info(f'Applying {delay_seconds} second delay for vote')
                     GATES[gate_id]['paused_for_message'] = True
 
-#                if house_number == '175' and plate_num not in plates_with_message_received and gate_id == 1:
-#                    delay_seconds = 5
-#                    led_msg_type = 175
-#                    logging.info(f'Applying {delay_seconds} second delay for 175')
-#                    GATES[gate_id]['paused_for_message'] = True
-
                 logging.info(f'before opening')
 
                 # Open the gate with possible delay
@@ -1163,13 +1157,6 @@ def check_plate_and_open_gate(gate_id, camera_id, plate_num):
                                 logging.info(f'Error making vote request to LED screen: {e}')
                             time.sleep(delay)
 
-#                        if delay > 0 and msg_type == 175:
-#                            time.sleep(2)
-#                            try:
-#                                requests.get(f"http://192.168.1.116:5000/show175", timeout=1)
-#                            except Exception as e:
-#                                logging.info(f'Error making vote request to LED screen 175: {e}')
-#                            time.sleep(delay)
                         # Open gate
                         api_url = f"http://192.168.1.4/api/relay?relay={gate_id}&state=1&token=santoriya123!"
                         requests.get(api_url, timeout=3)
